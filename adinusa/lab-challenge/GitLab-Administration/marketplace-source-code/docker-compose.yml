@@ -1,0 +1,30 @@
+services:
+  web:
+    container_name: web-app
+    image: registry.adinusa.id/marketplace-repo/marketplace-mohikhsanarr:challenge
+    networks:
+      - challenge-net
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+
+  db:
+    container_name: mysql-db
+    image: registry.adinusa.id/btacademy/mysql:latest
+    networks:
+      - challenge-net
+    environment:
+      MYSQL_ROOT_PASSWORD: P@ssw0rd
+      MYSQL_DATABASE: marketplace
+      MYSQL_USER: marketuser
+      MYSQL_PASSWORD: marketpass
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./database/marketplace.sql:/docker-entrypoint-initdb.d/marketplace.sql
+networks:
+  challenge-net:
+
+volumes:
+  db-data:
+    name: mysql-challenge

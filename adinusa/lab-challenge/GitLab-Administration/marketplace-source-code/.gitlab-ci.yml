@@ -1,0 +1,40 @@
+stages:
+  - build and push
+  - deploy to staging
+  - deploy to production
+
+variables:
+  WEB_IMAGE: registry.adinusa.id/marketplace-repo/marketplace-mohikhsanarr:challenge
+
+build-and-push-image:
+  stage: build and push
+  image: registry.adinusa.id/btacademy/docker:latest
+  script:
+    - echo "$HARBOR_PASSWORD" | docker login registry.adinusa.id -u $HARBOR_USERNAME --password-stdin
+    - docker build -f Dockerfile -t $WEB_IMAGE .
+    - docker push $WEB_IMAGE
+  only:
+    - main
+  tags:
+    - runner-build
+
+deploy-staging:
+  stage: deploy to staging
+  script:
+    - echo "$HARBOR_PASSWORD" | docker login registry.adinusa.id -u $HARBOR_USERNAME --password-stdin
+    - docker compose pull
+    - docker compose down -v
+    - docker compose up -d
+  tags:
+    - runner-node01
+
+deploy-production:
+  stage: deploy to production
+  script:
+    - echo "$HARBOR_PASSWORD" | docker login registry.adinusa.id -u $HARBOR_USERNAME --password-stdin
+    - docker compose pull
+    - docker compose down -v
+    - docker compose up -d
+  when: manual
+  tags:
+    - runner-node02
